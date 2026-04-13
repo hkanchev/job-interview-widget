@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interview Prep Framework — Hristo Kanchev</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;background:#f8f8f8;color:#1a1a1a}
+.wrap{max-width:1400px;margin:0 auto;padding:1rem 1.25rem}
+.topbar{padding:.75rem 0;border-bottom:1px solid #e5e5e5;margin-bottom:.75rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;position:sticky;top:0;z-index:10;padding-left:1.25rem;padding-right:1.25rem;margin-left:-1.25rem;margin-right:-1.25rem}
+.app-title{font-size:14px;font-weight:600;color:#111;margin-right:8px}
+.view-tabs{display:flex;gap:3px;background:#f0f0f0;border-radius:8px;padding:3px}
+.vtab{font-size:11px;font-weight:500;padding:4px 12px;border-radius:6px;cursor:pointer;color:#666;border:none;background:transparent}
+.vtab:hover{color:#111}
+.vtab.active{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.export-btn{font-size:11px;padding:4px 12px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#555;cursor:pointer;margin-left:auto}
+.export-btn:hover{background:#f5f5f5}
+.target-panel{background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:1rem;margin-bottom:.75rem}
+.target-title{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:.75rem}
+.target-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.target-field label{font-size:11px;color:#666;display:block;margin-bottom:3px}
+.target-field select,.target-field input{width:100%;font-size:12px;padding:6px 8px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#111}
+.target-field select:focus,.target-field input:focus{outline:none;border-color:#4a90d9}
+#target-summary{margin-top:.625rem;font-size:11px;color:#888}
+.controls-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:.75rem}
+#search{font-size:12px;padding:5px 10px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#111;width:200px}
+#search:focus{outline:none;border-color:#4a90d9}
+.pill{font-size:11px;padding:4px 10px;border:1px solid #ddd;border-radius:20px;background:#fff;color:#666;cursor:pointer;white-space:nowrap}
+.pill:hover{background:#f5f5f5}
+.pill.active{font-weight:600}
+.sf{font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid #ddd;cursor:pointer;color:#666;background:#fff}
+.sf:hover{background:#f5f5f5}
+.sf.active{font-weight:500}
+.sf.s1.active{background:#E3F2FD;color:#185FA5;border-color:#85B7EB}
+.sf.s2.active{background:#F3E5F5;color:#6A1B9A;border-color:#AFA9EC}
+.sf.s3.active{background:#EAF3DE;color:#3B6D11;border-color:#97C459}
+.sf.sq.active{background:#FFF8E1;color:#B8860B;border-color:#FAC775}
+.divider{width:1px;height:18px;background:#e5e5e5;margin:0 2px}
+.priority-legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:.75rem;align-items:center;font-size:10px;color:#888}
+.pstar{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:500;padding:2px 7px;border-radius:3px;white-space:nowrap}
+.pstar.core{background:#FFF3E0;color:#E65100;border:1px solid #FFCC80}
+.pstar.role{background:#E8F5E9;color:#2E7D32;border:1px solid #A5D6A7}
+.pstar.sup{background:#f5f5f5;color:#999;border:1px solid #e5e5e5}
+.stats-bar{display:flex;gap:12px;margin-bottom:.75rem;flex-wrap:wrap;align-items:center;font-size:11px;color:#888}
+.stats-bar b{color:#555;font-weight:500}
+.table-wrap{overflow-x:auto;width:100%;background:#fff;border-radius:10px;border:1px solid #e5e5e5}
+table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;min-width:900px}
+thead th{text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#888;padding:8px 8px;border-bottom:1px solid #e5e5e5;background:#fafafa;white-space:nowrap}
+tbody tr{border-bottom:1px solid #f0f0f0;transition:background .1s}
+tbody tr:hover{background:#fafafa}
+tbody tr.core-row{border-left:2px solid #FB8C00}
+td{padding:9px 8px;vertical-align:top;line-height:1.5;color:#1a1a1a}
+.cat-badge{display:inline-block;font-size:10px;font-weight:500;padding:2px 7px;border-radius:3px;white-space:nowrap}
+.kw{display:inline-block;font-size:10px;padding:2px 6px;border-radius:3px;margin:1px;background:#f5f5f5;color:#666;border:1px solid #e5e5e5}
+.kw.h{background:#E3F2FD;color:#185FA5;border-color:#85B7EB}
+.ans-text{font-size:11px;color:#555;line-height:1.6}
+.ans-text b{color:#111;font-weight:500}
+.tip-text{font-size:11px;color:#8B4513;font-style:italic;line-height:1.5;background:#FAEEDA44;padding:4px 6px;border-radius:3px;border-left:2px solid #EF9F27}
+.stage-pill{display:inline-block;font-size:10px;font-weight:500;padding:2px 6px;border-radius:3px;white-space:nowrap;margin:1px 0}
+.sp1{background:#E3F2FD;color:#185FA5}
+.sp2{background:#F3E5F5;color:#6A1B9A}
+.sp3{background:#EAF3DE;color:#3B6D11}
+.spq{background:#FFF8E1;color:#B8860B}
+.notes-cell{min-height:36px;cursor:pointer;font-size:11px;color:#aaa;font-style:italic}
+.notes-cell:hover{color:#666}
+textarea.note-input{width:100%;font-size:11px;padding:4px;border:1px solid #4a90d9;border-radius:3px;background:#fff;color:#111;resize:vertical;min-height:50px;font-family:inherit}
+textarea.note-input:focus{outline:none}
+.covered-cb{width:13px;height:13px;cursor:pointer}
+.covered-row{opacity:.45}
+.sec-header td{background:#f5f5f5;font-weight:600;font-size:11px;color:#666;padding:5px 8px;border-bottom:1px solid #e5e5e5}
+.empty{color:#aaa;padding:2rem;text-align:center}
+.rel-bar{height:3px;border-radius:2px;margin-top:4px;background:#f0f0f0;width:100%}
+.rel-fill{height:3px;border-radius:2px}
+
+/* PRIORITY VIEW */
+.priority-view{display:none}
+.pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem}
+.pv-card{background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:.875rem}
+.pv-card.core-card{border-left:3px solid #FB8C00}
+.pv-card.role-card{border-left:3px solid #66BB6A}
+.pv-num{font-size:10px;color:#999;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.pv-q{font-size:13px;font-weight:600;color:#111;margin-bottom:6px;line-height:1.4}
+.pv-why{font-size:11px;color:#666;line-height:1.5;margin-bottom:6px}
+.pv-meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.pv-section-title{font-size:12px;font-weight:600;color:#666;margin-bottom:.5rem;padding-bottom:4px;border-bottom:1px solid #e5e5e5}
+.pv-empty{font-size:12px;color:#aaa;padding:1rem;background:#fafafa;border-radius:8px;margin-top:1rem}
+@media(max-width:700px){.pv-grid{grid-template-columns:1fr}.target-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar">
+  <span class="app-title">Interview Prep Framework</span>
+  <div class="view-tabs">
+    <button class="vtab active" onclick="switchView('table',this)">Full reference</button>
+    <button class="vtab" onclick="switchView('priority',this)">Core 12</button>
+  </div>
+  <button class="export-btn" onclick="exportCSV()">Export CSV</button>
+</div>
+
+<div class="target-panel">
+  <div class="target-title">Role targeting — surface the most relevant questions for this interview</div>
+  <div class="target-grid">
+    <div class="target-field">
+      <label>Industry / domain</label>
+      <select id="t-domain" onchange="recalcRelevance()">
+        <option value="">Not set</option>
+        <option value="saas">SaaS / MarTech</option>
+        <option value="fintech">FinTech / Insurance / Banking</option>
+        <option value="edtech">EdTech / Online Learning</option>
+        <option value="ecomm">E-commerce / Marketplace</option>
+        <option value="growth">Growth / Acquisition focused</option>
+        <option value="ai">AI-first product</option>
+        <option value="enterprise">Enterprise / B2B</option>
+      </select>
+    </div>
+    <div class="target-field">
+      <label>Role focus</label>
+      <select id="t-role" onchange="recalcRelevance()">
+        <option value="">Not set</option>
+        <option value="senior-ic">Senior IC</option>
+        <option value="lead">Lead / Principal IC</option>
+        <option value="growth-design">Growth designer</option>
+        <option value="systems">Design systems</option>
+        <option value="ai-ux">AI / Conversational UX</option>
+        <option value="fullstack">Full-stack / front-end fluency valued</option>
+      </select>
+    </div>
+    <div class="target-field">
+      <label>Interview stage</label>
+      <select id="t-stage-sel" onchange="recalcRelevance()">
+        <option value="">All stages</option>
+        <option value="1">1 — Recruiter screen</option>
+        <option value="2">2 — Hiring Manager</option>
+        <option value="3">3 — Team Panel</option>
+        <option value="q">Questions I ask</option>
+      </select>
+    </div>
+  </div>
+  <div id="target-summary" style="margin-top:.625rem;font-size:11px;color:#888">Set domain and role focus to surface the most relevant questions for your next interview.</div>
+</div>
+
+<div id="table-view">
+  <div class="controls-row">
+    <input id="search" placeholder="Search questions, keywords..." oninput="applyFilters()">
+    <div class="divider"></div>
+    <div id="cat-pills" style="display:flex;gap:4px;flex-wrap:wrap"></div>
+    <div class="divider"></div>
+    <button class="sf active" data-s="all" onclick="setStageFilt('all',this)">All</button>
+    <button class="sf s1" data-s="1" onclick="setStageFilt('1',this)">Recruiter</button>
+    <button class="sf s2" data-s="2" onclick="setStageFilt('2',this)">Hiring Mgr</button>
+    <button class="sf s3" data-s="3" onclick="setStageFilt('3',this)">Team Panel</button>
+    <button class="sf sq" data-s="q" onclick="setStageFilt('q',this)">You ask</button>
+    <label style="font-size:11px;color:#888;cursor:pointer"><input type="checkbox" id="hide-covered" onchange="applyFilters()" style="margin-right:3px">Hide covered</label>
+    <label style="font-size:11px;color:#888;cursor:pointer"><input type="checkbox" id="core-only" onchange="applyFilters()" style="margin-right:3px">Core 12 only</label>
+  </div>
+  <div class="priority-legend">
+    <span>Priority:</span>
+    <span class="pstar core">★ Core — prepare first + deepest</span>
+    <span class="pstar role">◆ Role-relevant — surfaced by targeting</span>
+    <span class="pstar sup">· Supporting</span>
+    <span style="margin-left:8px">|</span>
+    <span>Blue keywords = must cover &nbsp;|&nbsp; Relevance bar appears when targeting is set</span>
+  </div>
+  <div class="stats-bar" id="stats-bar"></div>
+  <div class="table-wrap">
+    <table id="qtable">
+    <thead>
+    <tr>
+      <th style="width:90px">Priority</th>
+      <th style="width:80px">Category</th>
+      <th style="width:22px;text-align:center">✓</th>
+      <th style="width:200px">Question</th>
+      <th style="width:150px">Keywords</th>
+      <th style="width:260px">Answer framework</th>
+      <th style="width:160px">Pro tip</th>
+      <th style="width:90px">Stage</th>
+      <th style="width:120px">Notes</th>
+    </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="priority-view" class="priority-view">
+  <div id="pv-content"></div>
+</div>
+
+</div>
+<script>
+const CATS={
+  personal:{label:"Personal",color:"#E3F2FD",text:"#185FA5",border:"#85B7EB"},
+  behavioral:{label:"Behavioral",color:"#F3E5F5",text:"#6A1B9A",border:"#AFA9EC"},
+  technical:{label:"Technical",color:"#E1F5EE",text:"#0F6E56",border:"#5DCAA5"},
+  growth:{label:"Growth & AI",color:"#FAEEDA",text:"#854F0B",border:"#EF9F27"},
+  crossfunc:{label:"Cross-func",color:"#FAECE7",text:"#993C1D",border:"#F0997B"},
+  culture:{label:"Culture",color:"#EAF3DE",text:"#3B6D11",border:"#97C459"},
+  ask:{label:"You Ask",color:"#FFF8E1",text:"#B8860B",border:"#FAC775"},
+};
+
+const DATA=[
+{cat:"personal",stage:["1","2"],priority:"core",coreRank:1,
+ whyCore:"If this answer fails, the interview rarely recovers. It sets the frame for everything that follows.",
+ relevanceTags:{domain:["saas","fintech","edtech","ecomm","growth","ai","enterprise"],role:["senior-ic","lead","growth-design","systems","ai-ux","fullstack"]},
+ q:"Tell me about yourself.",
+ kws:[{t:"career arc",h:1},{t:"15+ yrs",h:1},{t:"engineering + UX",h:1},{t:"HubSpot phases",h:0},{t:"what you want next",h:1}],
+ ans:"<b>Open:</b> 15+ yrs UX across SaaS, FinTech, EdTech — grounded in engineering design + front-end dev.<br><b>Middle:</b> HubSpot 7 yrs, 3 phases: acquisition, design systems, AI-assisted discovery. AEO Grader >2x monthly lead volume, 6+ months sustained.<br><b>Close:</b> Left Dec 2025 to deepen AI-native practice. Targeting Senior/Lead IC where design connects to measurable outcomes.",
+ tip:"Cap at 90 sec. End with what you're looking for — don't leave them guessing.",notes:""},
+
+{cat:"personal",stage:["1"],priority:"core",coreRank:2,
+ whyCore:"Asked in virtually every recruiter screen. A defensive answer flags poor self-awareness before the real interview begins.",
+ relevanceTags:{domain:["saas","fintech","edtech","ecomm","growth","ai","enterprise"],role:["senior-ic","lead","growth-design","systems","ai-ux","fullstack"]},
+ q:"Why did you leave HubSpot after 7 years?",
+ kws:[{t:"voluntary + intentional",h:1},{t:"AI-native deepening",h:1},{t:"forward-looking",h:1},{t:"no negativity",h:0}],
+ ans:"Voluntary, deliberate decision. Three phases felt like a natural end of what that environment could offer at this career stage. Used the gap to deepen AI tooling practice (Figma Make, Lovable, V0). Now ready for a role with more direct product impact.",
+ tip:"Never say the company had problems. Keep it intentional and forward-facing.",notes:""},
+
+{cat:"personal",stage:["1","2"],priority:"core",coreRank:3,
+ whyCore:"Asked at every stage. Weak answers signal poor preparation or poor awareness about fit.",
+ relevanceTags:{domain:["saas","fintech","edtech","ecomm","growth","ai","enterprise"],role:["senior-ic","lead","growth-design","systems","ai-ux","fullstack"]},
+ q:"Why are you interested in this role / company?",
+ kws:[{t:"company research",h:1},{t:"specific product observation",h:1},{t:"role fit signal",h:1}],
+ ans:"Research 3 things: (1) their product/growth challenge, (2) a recent announcement, (3) a visible design decision you have an opinion on. Template: 'What drew me to [Co] is [specific challenge]. My [exp] applies because [connection]. I noticed [observation] and have early thinking on how it could evolve.'",
+ tip:"A real product observation separates you from every other candidate who says 'I love the mission.'",notes:""},
+
+{cat:"behavioral",stage:["2","3"],priority:"core",coreRank:4,
+ whyCore:"The single most important credibility question. Can't connect design to a business outcome = won't pass the HM round at a growth-oriented company.",
+ relevanceTags:{domain:["saas","fintech","ecomm","growth","ai"],role:["senior-ic","lead","growth-design","ai-ux"]},
+ q:"Tell me about a time your design decision drove a measurable business result.",
+ kws:[{t:"specific metric",h:1},{t:"STAR structure",h:1},{t:"AEO Grader >2x",h:1},{t:"sustained 6+ months",h:1}],
+ ans:"<b>S:</b> AEO Grader underperforming as lead gen vehicle.<br><b>T:</b> UX lead on redesign with AI-assisted analysis.<br><b>A:</b> Shifted from score output to narrative insight-driven result — specific actionable recommendations, not just a grade. Lowered resistance at lead capture gate.<br><b>R:</b> Monthly lead volume >2x. Sustained 6+ months — structural shift, not a spike.",
+ tip:"Always anchor with a metric. '>2x' or '~7% lift' — directional data is still data.",notes:""},
+
+{cat:"behavioral",stage:["2","3"],priority:"core",coreRank:5,
+ whyCore:"Asked in almost every senior interview. Tests self-awareness and learning posture — two things interviewers weigh heavily for IC roles.",
+ relevanceTags:{domain:["saas","fintech","edtech","ecomm","growth","ai","enterprise"],role:["senior-ic","lead","growth-design","systems","ai-ux","fullstack"]},
+ q:"Describe a situation where your initial design failed during testing. What did you do?",
+ kws:[{t:"self-awareness",h:1},{t:"data diagnosis",h:1},{t:"trust signal removal",h:0},{t:"learning posture",h:1}],
+ ans:"<b>S:</b> Designed cleaner onboarding entry point — confident it would outperform control.<br><b>T:</b> A/B launched and variant clearly losing.<br><b>A:</b> Behavioral data — scroll depth, click maps, session recordings. Found I'd removed social proof users relied on as a trust signal.<br><b>R:</b> Restored trust signal in cleaner layout. Conversion parity. Bigger lesson: context removal can kill conversion.",
+ tip:"The failure is fine. Interviewers are testing your diagnosis and learning posture, not perfection.",notes:""},
+
+{cat:"behavioral",stage:["2","3"],priority:"core",coreRank:6,
+ whyCore:"Tests cross-functional maturity. Senior IC roles require influence without authority — this is the primary vehicle for demonstrating it.",
+ relevanceTags:{domain:["saas","fintech","edtech","ecomm","growth","ai","enterprise"],role:["senior-ic","lead","growth-design","systems","ai-ux","fullstack"]},
+ q:"Tell me about a time you resolved a disagreement with a PM or engineer.",
+ kws:[{t:"data-first framing",h:1},{t:"no ego",h:1},{t:"phased approach",h:0},{t:"relationship outcome",h:0}],
+ ans:"<b>S:</b> PM wanted simplified feature, cutting UX corners under timeline pressure.<br><b>T:</b> Make my case without becoming an obstacle.<br><b>A:</b> Pulled behavioral data showing friction in similar existing pattern. Framed as activation risk, not design preference. Proposed 2-phase: lighter version now with instrumentation, fuller solution next sprint.<br><b>R:</b> PM agreed. Data confirmed friction. Follow-up was easy prioritization, not a fight.",
+ tip:"Frame disagreements as shared problem-solving. Show your default is data + empathy, not ego.",notes:""},
+
+{cat:"crossfunc",stage:["2"],priority:"core",coreRank:7,
+ whyCore:"Almost always asked at HM level. The layered framework separates senior from mid-level answers.",
+ relevanceTags:{domain:["saas","fintech","edtech","ecomm","growth","ai","enterprise"],role:["senior-ic","lead","growth-design","ai-ux"]},
+ q:"How do you define success metrics for a UX project?",
+ kws:[{t:"layered framework",h:1},{t:"user metrics",h:1},{t:"funnel metrics",h:1},{t:"business metrics",h:1},{t:"define before start",h:1}],
+ ans:"<b>3 layers:</b><br>(1) User metrics — task completion, error rate, time on task. Is the design working?<br>(2) Funnel metrics — activation, conversion, drop-off by step. Is it moving users toward value?<br>(3) Business metrics — lead volume, LTV, retention. Did it matter to the org?<br>Define all three before starting — forces clarity and prevents declaring victory on the wrong metric.",
+ tip:"This answer shows you can talk to designers and executives in the same conversation.",notes:""},
+
+{cat:"technical",stage:["2","3"],priority:"core",coreRank:8,
+ whyCore:"Tests whether you have a process or just a workflow. Senior designers must explain their process clearly and adapt it to context.",
+ relevanceTags:{domain:["saas","fintech","edtech","ecomm","growth","ai","enterprise"],role:["senior-ic","lead","growth-design","systems","ai-ux","fullstack"]},
+ q:"Walk me through your end-to-end design process for a new feature.",
+ kws:[{t:"problem framing first",h:1},{t:"lightweight by default",h:1},{t:"skeleton before hi-fi",h:0},{t:"eng in loop early",h:0}],
+ ans:"Problem framing → secondary research + analytics → discovery (interviews/heuristics) → IA + user flows → hi-fi Figma (eng in loop on feasibility) → usability testing / A/B → annotated handoff + QA participation. Key: as lightweight as it needs to be — not every feature needs full depth at every stage.",
+ tip:"'Lightweight by default' signals pragmatism. Growth companies want to hear you can move fast without being reckless.",notes:""},
+
+{cat:"crossfunc",stage:["1","2"],priority:"core",coreRank:9,
+ whyCore:"Asked at every stage. Weak answers raise red flags at both recruiter and HM levels.",
+ relevanceTags:{domain:["saas","fintech","edtech","ecomm","growth","ai","enterprise"],role:["senior-ic","lead","growth-design","systems","ai-ux","fullstack"]},
+ q:"How do you collaborate with PMs and engineers?",
+ kws:[{t:"in room pre-brief",h:1},{t:"front-end fluency",h:1},{t:"QA follow-through",h:0},{t:"active handoff",h:0}],
+ ans:"PMs: in the room before the brief is written — understanding business context, data, constraints early. Reduces late pivots. Engineers: feasibility conversations early. Front-end background means real technical dialogue about what's expensive or breaks the design system. Then: stay in QA to catch implementation drift from design intent.",
+ tip:"Front-end dev background is your concrete differentiator vs designers who only work at concept level. Lead with it.",notes:""},
+
+{cat:"growth",stage:["2"],priority:"core",coreRank:10,
+ whyCore:"Any growth or product-focused role will probe experimentation fluency. This is your proof of data literacy beyond tool familiarity.",
+ relevanceTags:{domain:["saas","fintech","ecomm","growth","ai"],role:["senior-ic","lead","growth-design","ai-ux"]},
+ q:"What is your experience with experimentation and A/B testing?",
+ kws:[{t:"hypothesis first",h:1},{t:"guardrail metrics",h:1},{t:"HubSpot + InsureMyTrip",h:1},{t:"full funnel view",h:1}],
+ ans:"Two contexts: HubSpot (100% conversion parity on redesign, +20% lead qualification efficiency, ~7% LTV lift) and InsureMyTrip (+15% sales conversion). Process: hypothesis tied to behavioral insight → variant tests that specifically → define primary + guardrail metrics before launch → check full funnel for downstream impact before declaring a winner.",
+ tip:"A lift in primary metric that creates downstream friction is a false positive. Showing you check for this signals maturity.",notes:""},
+
+{cat:"growth",stage:["2"],priority:"core",coreRank:11,
+ whyCore:"AI-assisted UX is now table-stakes for senior roles. Your AEO Grader experience makes this your clearest differentiator.",
+ relevanceTags:{domain:["saas","fintech","ecomm","growth","ai"],role:["senior-ic","lead","growth-design","ai-ux","fullstack"]},
+ q:"How do you approach designing AI-assisted UX experiences?",
+ kws:[{t:"automation vs control",h:1},{t:"interpretability",h:1},{t:"trust design",h:1},{t:"fallback states",h:1}],
+ ans:"Identify where AI adds genuine value — reducing cognitive load, surfacing relevant context, accelerating tasks users already want to do. Don't add AI because it's technically possible. AEO Grader: designed for interpretability — output was 'here's what this means for you' not a raw score. Always design fallback + uncertainty states — these define trustworthiness.",
+ tip:"Interpretability and trust as first-class concerns is your differentiator. Most candidates talk about AI tools, not AI trust design.",notes:""},
+
+{cat:"ask",stage:["q"],priority:"core",coreRank:12,
+ whyCore:"The question at the HM stage that almost no other candidate asks. Surfaces unstated success criteria and signals strategic seniority.",
+ relevanceTags:{domain:["saas","fintech","edtech","ecomm","growth","ai","enterprise"],role:["senior-ic","lead","growth-design","systems","ai-ux","fullstack"]},
+ q:"What would make you say, 12 months from now, that this hire was the right one?",
+ kws:[{t:"HM's real goal",h:1},{t:"implicit expectations",h:1},{t:"reverse brief",h:1}],
+ ans:"Ask in the HM round. Surfaces unstated requirements not in the JD. The answer tells you the actual success criteria and gives you material to tailor your follow-up and onboarding plan if you get the offer. Very few candidates ask this — it immediately differentiates you.",
+ tip:"If they struggle to answer this clearly, that tells you something important about organizational clarity.",notes:""},
+
+// SUPPORTING
+{cat:"personal",stage:["2"],priority:"sup",
+ relevanceTags:{domain:["saas","fintech","edtech","ecomm","growth","ai","enterprise"],role:["senior-ic","lead"]},
+ q:"Where do you see yourself in 3–5 years?",
+ kws:[{t:"Senior/Principal IC",h:1},{t:"AI + UX convergence",h:1},{t:"craft + strategy",h:0}],
+ ans:"Senior or Principal IC track — potentially design leadership but staying close to craft. Most excited about generative interfaces, conversational UX, adaptive personalization. Want to be known for connecting design strategy to business outcomes.",
+ tip:"Avoid 'I want to be a manager' unless asked. It can signal you want to leave the IC track.",notes:""},
+{cat:"personal",stage:["1"],priority:"sup",
+ relevanceTags:{domain:["growth","saas"],role:["growth-design","senior-ic"]},
+ q:"Why are you interested in a growth-focused design role?",
+ kws:[{t:"data + behavior",h:1},{t:"experimentation",h:1},{t:"measurable outcomes",h:1}],
+ ans:"Growth is where I've done my clearest work — HubSpot acquisition experiments, InsureMyTrip +15% sales conversion redesign. I'm drawn to roles where design decisions are measurable, not subjective.",
+ tip:"Recruiters at growth orgs listen for 'data + impact' in every answer. Name a metric early.",notes:""},
+{cat:"personal",stage:["1"],priority:"sup",
+ relevanceTags:{domain:["saas","fintech","edtech","ecomm","growth","ai","enterprise"],role:["senior-ic","lead","growth-design","systems","ai-ux","fullstack"]},
+ q:"What are your salary expectations?",
+ kws:[{t:"researched range",h:1},{t:"market rate",h:1},{t:"don't anchor low",h:1}],
+ ans:"Research Levels.fyi, LinkedIn Salary, Glassdoor first. Give a range — put your target in the middle. 'Based on market research and 15+ yrs, targeting $X–$Y base. Open to discussing full package.' If pressed: 'Can you share the approved band?'",
+ tip:"Deflecting entirely reads as unprepared. A researched range signals you know your value.",notes:""},
+{cat:"behavioral",stage:["2","3"],priority:"sup",
+ relevanceTags:{domain:["saas","fintech","edtech","enterprise"],role:["senior-ic","lead","systems"]},
+ q:"Give me an example of giving difficult feedback to a colleague.",
+ kws:[{t:"private 1:1",h:1},{t:"strengths first",h:0},{t:"coaching not criticism",h:1}],
+ ans:"Set up 1:1 not group review. Led with what was working. Framed accessibility gap as project risk, not personal failure. Made it collaborative — walked through fixes together using design system examples. Result: work revised at higher quality. Colleague said it felt like coaching.",
+ tip:"Private + specific + strengths first + issue as shared goal. This formula works every time.",notes:""},
+{cat:"behavioral",stage:["2","3"],priority:"sup",
+ relevanceTags:{domain:["saas","fintech","ecomm","growth"],role:["senior-ic","lead","growth-design"]},
+ q:"Tell me about a time you had to pivot based on user feedback and data.",
+ kws:[{t:"pivot trigger (data)",h:1},{t:"stakeholder management",h:1},{t:"rapid validation",h:0}],
+ ans:"Use a HubSpot experiment where data indicated the original direction wasn't working. Key beats: what the data signal was, how you communicated the pivot need without it reading as failure, how you validated quickly, and the business impact.",
+ tip:"Frame it as 'the system worked — data caught us early.' Pivots are a sign of good process, not failure.",notes:""},
+{cat:"technical",stage:["2"],priority:"sup",
+ relevanceTags:{domain:["saas","fintech","ecomm","growth","ai"],role:["senior-ic","lead","growth-design","ai-ux"]},
+ q:"How do you use data and analytics in your design work?",
+ kws:[{t:"hypothesis first",h:1},{t:"Amplitude / Hotjar / ContentSquare",h:1},{t:"stat significance",h:0}],
+ ans:"Data is a starting point and validation layer. Tools: Amplitude, GA, Hotjar, ContentSquare. Frame hypothesis → design variant to test it specifically → define success + guardrail metrics before launch → check stat significance + secondary metrics post-launch.",
+ tip:"Name tools specifically. It signals you're comfortable in a data-literate environment.",notes:""},
+{cat:"technical",stage:["2"],priority:"sup",
+ relevanceTags:{domain:["saas","enterprise","edtech"],role:["senior-ic","lead","systems"]},
+ q:"How do you approach information architecture for a complex product?",
+ kws:[{t:"card sorting",h:1},{t:"tree testing",h:1},{t:"mental model gap",h:1}],
+ ans:"Content inventory → card sorting (open to discover, closed to validate) → tree testing for navigability. Focus on mental model gap — difference between how the team organizes info and how users think about their tasks. For large systems: IA governance as a living artifact.",
+ tip:"Mentioning 'mental model gap' signals IA depth beyond just drawing boxes.",notes:""},
+{cat:"technical",stage:["2","3"],priority:"sup",
+ relevanceTags:{domain:["saas","fintech","enterprise","edtech"],role:["senior-ic","lead","systems","fullstack"]},
+ q:"How do you design for accessibility?",
+ kws:[{t:"WCAG 2.1 AA",h:1},{t:"semantic HTML + ARIA",h:0},{t:"accessibility = good UX for all",h:1}],
+ ans:"Constraint from the start, not an end checklist. WCAG 2.1 AA baseline. Work with engineers on semantic HTML + ARIA. Test with keyboard nav + VoiceOver/NVDA. Frame: accessibility improves the experience for everyone.",
+ tip:"A principled, specific answer — not just 'I follow WCAG' — signals seniority.",notes:""},
+{cat:"technical",stage:["3"],priority:"sup",
+ relevanceTags:{domain:["ai","saas","growth"],role:["ai-ux","senior-ic","lead","fullstack"]},
+ q:"How would you approach designing an AI agent user flow?",
+ kws:[{t:"agent UX patterns",h:1},{t:"hand-off + regain control",h:1},{t:"trust + interpretability",h:1}],
+ ans:"Key moments: (1) Clear initiation state — where user hands off to agent. (2) Progress + intent transparency while agent works. (3) Regain control / review / override state — most critical. (4) Failure and uncertainty states — not edge cases, they define trustworthiness.",
+ tip:"Most designers have used AI tools. Fewer have designed for agent hand-off moments. This framing is your edge.",notes:""},
+{cat:"growth",stage:["2"],priority:"sup",
+ relevanceTags:{domain:["growth","saas","fintech","ai"],role:["growth-design","senior-ic","ai-ux"]},
+ q:"How do you stay current with AI and design tool innovations?",
+ kws:[{t:"active building",h:1},{t:"Figma Make / Lovable / V0",h:1},{t:"agent UX patterns",h:0}],
+ ans:"Active practice: build with Figma Make, Lovable, V0, Google AI Studio regularly — using tools reveals problems reading doesn't. Use Claude + AI as daily thinking partners. Current focus: agent UX design patterns.",
+ tip:"'Agent UX patterns' as a current focus signals awareness beyond mainstream AI tooling discourse.",notes:""},
+{cat:"crossfunc",stage:["2"],priority:"sup",
+ relevanceTags:{domain:["saas","fintech","enterprise","edtech"],role:["senior-ic","lead","systems"]},
+ q:"How do you handle stakeholder pushback on a design decision?",
+ kws:[{t:"opinion vs evidence",h:1},{t:"ask about the fear",h:1},{t:"give a test path",h:1}],
+ ans:"Distinguish opinion-based vs evidence-based pushback. Opinion: ask what outcome they're worried about. Evidence: update my thinking. Where I hold firm: when a change would demonstrably harm UX and business outcome. Then: bring data, tell the story, give them a way to test the disagreement.",
+ tip:"Balance confidence and openness. Too much deference = passive. Too much 'I fight for designs' = difficult.",notes:""},
+{cat:"culture",stage:["1","2"],priority:"sup",
+ relevanceTags:{domain:["saas","fintech","edtech","ecomm","growth","ai","enterprise"],role:["senior-ic","lead","growth-design","systems","ai-ux","fullstack"]},
+ q:"What kind of work environment do you thrive in?",
+ kws:[{t:"design at strategy table",h:1},{t:"ambiguity comfort",h:1},{t:"pace adaptability",h:0}],
+ ans:"I do best where design has a seat at strategy, not just execution of pre-scoped briefs. Strong PM/eng partners where disagreements are solved with data. Comfortable with ambiguity — I bring structure to unclear problems. On pace: I adapt to the team's tempo.",
+ tip:"Research the company's culture and reflect something specific back. Specificity beats generic.",notes:""},
+{cat:"culture",stage:["2","3"],priority:"sup",
+ relevanceTags:{domain:["saas","fintech","edtech","ecomm","growth","ai","enterprise"],role:["senior-ic","lead"]},
+ q:"Is there anything that concerns you about my background being a fit?",
+ kws:[{t:"proactive objection handling",h:1},{t:"gap awareness",h:1},{t:"openness signal",h:1}],
+ ans:"Invite this yourself: 'Is there anything about my background that gives you pause?' Close gaps proactively. Most concerns: title (Senior vs Lead), domain specificity, or the gap period. Reframe: the gap is an asset (AI-native depth), the title reflects IC scope at HubSpot's scale.",
+ tip:"Asking this yourself signals confidence and self-awareness. Handles objections before they become rejections.",notes:""},
+{cat:"ask",stage:["q"],priority:"sup",
+ relevanceTags:{domain:["saas","fintech","edtech","ecomm","growth","ai","enterprise"],role:["senior-ic","lead","growth-design","systems","ai-ux"]},
+ q:"What does success look like in the first 30/60/90 days?",
+ kws:[{t:"role clarity",h:1},{t:"expectation alignment",h:1},{t:"quick win signals",h:0}],
+ ans:"Ask in Recruiter or HM round. Surfaces hidden expectations, confirms scope, gives material for a 30/60/90 plan to reference in follow-up. Strong answer = specific milestones. Weak answer = unclear expectations ahead.",
+ tip:"If they can't answer this clearly, that's a signal about organizational clarity.",notes:""},
+{cat:"ask",stage:["q"],priority:"sup",
+ relevanceTags:{domain:["saas","fintech","edtech","ecomm","growth","ai","enterprise"],role:["senior-ic","lead","growth-design","systems","ai-ux"]},
+ q:"How does design currently influence product roadmap decisions?",
+ kws:[{t:"design maturity",h:1},{t:"strategic seat at table",h:1}],
+ ans:"Ask in HM round. 'Design is embedded from discovery' = high maturity. 'We get designs reviewed before launch' = low maturity. Adjust your expectations and negotiation leverage accordingly.",
+ tip:"This is the single highest-value question you can ask a hiring manager.",notes:""},
+{cat:"ask",stage:["q"],priority:"sup",
+ relevanceTags:{domain:["saas","fintech","edtech","ecomm","growth","ai","enterprise"],role:["senior-ic","lead","systems","ai-ux"]},
+ q:"Is there an existing design system? Who owns and maintains it?",
+ kws:[{t:"design infra state",h:1},{t:"governance question",h:0},{t:"ownership model",h:0}],
+ ans:"Ask in HM or Team Panel. Reveals design maturity, whether you'd inherit a mess or a foundation, and who you'd need to build relationships with. No design system = foundational work in first 6 months. Ungoverned = politics ahead.",
+ tip:"How they answer (confidently vs. hesitantly) tells you as much as the content.",notes:""},
+{cat:"ask",stage:["q"],priority:"sup",
+ relevanceTags:{domain:["saas","fintech","edtech","ecomm","growth","ai","enterprise"],role:["senior-ic","lead","growth-design","systems","ai-ux","fullstack"]},
+ q:"What is the next step in the process and when can I expect to hear back?",
+ kws:[{t:"close every interview",h:1},{t:"timeline clarity",h:0},{t:"professional follow-through",h:0}],
+ ans:"Ask at the end of every interview, every stage. Follow up with a thank-you email within 24 hours referencing one specific thing from the conversation.",
+ tip:"Closing every interview with this is non-negotiable. It signals professionalism and manages your job search timeline.",notes:""},
+];
+
+let activeCat="all",stageFilter="all",currentView="table";
+let notes={},covered={},relevanceMap={};
+try{notes=JSON.parse(localStorage.getItem("iqnotes3")||"{}")}catch(e){}
+try{covered=JSON.parse(localStorage.getItem("iqcovered3")||"{}")}catch(e){}
+function saveNotes(){try{localStorage.setItem("iqnotes3",JSON.stringify(notes))}catch(e){}}
+function saveCovered(){try{localStorage.setItem("iqcovered3",JSON.stringify(covered))}catch(e){}}
+
+function recalcRelevance(){
+  const domain=document.getElementById("t-domain").value;
+  const role=document.getElementById("t-role").value;
+  const stageS=document.getElementById("t-stage-sel").value;
+  relevanceMap={};
+  DATA.forEach(r=>{
+    let s=0;
+    if(domain&&r.relevanceTags&&r.relevanceTags.domain&&r.relevanceTags.domain.includes(domain))s++;
+    if(role&&r.relevanceTags&&r.relevanceTags.role&&r.relevanceTags.role.includes(role))s++;
+    if(r.priority==="core")s++;
+    relevanceMap[r.q]=s;
+  });
+  if(stageS){stageFilter=stageS;document.querySelectorAll(".sf").forEach(b=>{b.classList.remove("active");if(b.dataset&&b.dataset.s===stageS)b.classList.add("active")});}
+  const domLabel=document.getElementById("t-domain").options[document.getElementById("t-domain").selectedIndex].text;
+  const roleLabel=document.getElementById("t-role").options[document.getElementById("t-role").selectedIndex].text;
+  const sum=document.getElementById("target-summary");
+  if(domain||role){
+    const topQ=DATA.filter(r=>relevanceMap[r.q]>=2).length;
+    sum.innerHTML=`<b>${topQ} high-relevance questions</b> for ${domLabel!="Not set"?domLabel:""} ${roleLabel!="Not set"?"/ "+roleLabel:""}. Highlighted with green bar in the table.`;
+  } else {
+    sum.innerHTML="Set domain and role focus to surface the most relevant questions for your next interview.";
+  }
+  if(currentView==="table")renderTable();
+  else renderPriorityView();
+}
+
+function buildRows(){
+  const search=document.getElementById("search").value.toLowerCase().trim();
+  const hideCov=document.getElementById("hide-covered").checked;
+  const coreOnly=document.getElementById("core-only").checked;
+  return DATA.filter(r=>{
+    if(activeCat!=="all"&&r.cat!==activeCat)return false;
+    if(stageFilter!=="all"&&!r.stage.includes(stageFilter))return false;
+    if(hideCov&&covered[r.q])return false;
+    if(coreOnly&&r.priority!=="core")return false;
+    if(search){const h=(r.q+" "+r.kws.map(k=>k.t).join(" ")+" "+(r.ans||"")+" "+(r.tip||"")).toLowerCase();if(!h.includes(search))return false;}
+    return true;
+  }).sort((a,b)=>{
+    const relA=relevanceMap[a.q]||0,relB=relevanceMap[b.q]||0;
+    if(relB!==relA)return relB-relA;
+    if(a.priority==="core"&&b.priority!=="core")return-1;
+    if(b.priority==="core"&&a.priority!=="core")return 1;
+    if(a.priority==="core"&&b.priority==="core")return(a.coreRank||0)-(b.coreRank||0);
+    return 0;
+  });
+}
+
+function stageHtml(stages){
+  return stages.map(s=>s==="1"?'<span class="stage-pill sp1">Recruiter</span>':s==="2"?'<span class="stage-pill sp2">Hiring Mgr</span>':s==="3"?'<span class="stage-pill sp3">Team Panel</span>':'<span class="stage-pill spq">You ask</span>').join(" ");
+}
+
+function renderPills(){
+  const el=document.getElementById("cat-pills");
+  el.innerHTML=`<button class="pill ${activeCat==='all'?'active':''}" onclick="setCat('all')">All</button>`+
+    Object.entries(CATS).map(([id,c])=>`<button class="pill" onclick="setCat('${id}')" style="${activeCat===id?'background:'+c.color+';color:'+c.text+';border-color:'+c.border+';font-weight:600':''}">${c.label}</button>`).join("");
+}
+
+function renderTable(){
+  const rows=buildRows();
+  const targeting=document.getElementById("t-domain").value||document.getElementById("t-role").value;
+  const tbody=document.getElementById("tbody");
+  if(!rows.length){tbody.innerHTML=`<tr><td colspan="9" class="empty">No questions match this filter.</td></tr>`;updateStats();return;}
+  let html="";
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i];
+    const c=CATS[r.cat];
+    const rid="r"+i;
+    const isCov=covered[r.q];
+    const rel=targeting?(relevanceMap[r.q]||0):0;
+    const isCore=r.priority==="core";
+    let priHtml=isCore
+      ?`<span class="pstar core">★ Core #${r.coreRank}</span>`
+      :rel>=2?`<span class="pstar role">◆ Role match</span>`
+      :`<span class="pstar sup">· Supporting</span>`;
+    if(targeting&&rel>0){
+      const pct=Math.round((rel/3)*100);
+      priHtml+=`<div class="rel-bar"><div class="rel-fill" style="width:${pct}%;background:${rel>=2?'#66BB6A':rel>=1?'#FFB74D':'#ccc'}"></div></div>`;
+    }
+    const noteVal=notes[r.q]||"";
+    const qEsc=r.q.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+    html+=`<tr class="${isCov?'covered-row':''}" id="${rid}" style="${isCore?'border-left:2px solid #FB8C00':''}">
+      <td>${priHtml}</td>
+      <td><span class="cat-badge" style="background:${c.color};color:${c.text};border:1px solid ${c.border}">${c.label}</span></td>
+      <td style="text-align:center;vertical-align:middle"><input type="checkbox" class="covered-cb" ${isCov?'checked':''} onchange="toggleCovRow(this,'${qEsc}','${rid}')"></td>
+      <td style="font-size:12px;line-height:1.4">${r.q}</td>
+      <td>${r.kws.map(k=>`<span class="kw ${k.h?'h':''}">${k.t}</span>`).join(" ")}</td>
+      <td class="ans-text">${r.ans}</td>
+      <td><div class="tip-text">${r.tip}</div></td>
+      <td>${stageHtml(r.stage)}</td>
+      <td><div class="notes-cell" onclick="focusNote(this,'${qEsc}')">${noteVal||'<span style="font-size:10px">+ add note</span>'}</div></td>
+    </tr>`;
+  }
+  tbody.innerHTML=html;
+  updateStats();
+}
+
+function updateStats(){
+  const rows=buildRows();
+  const covCount=DATA.filter(r=>covered[r.q]).length;
+  const coreCount=DATA.filter(r=>r.priority==="core"&&covered[r.q]).length;
+  const targeting=document.getElementById("t-domain").value||document.getElementById("t-role").value;
+  document.getElementById("stats-bar").innerHTML=
+    `<span class="stats-bar"><b>${rows.length}</b> / ${DATA.length} shown &nbsp;|&nbsp; Covered: <b>${covCount}</b> total, Core: <b>${coreCount}</b>/12`+
+    (targeting?` &nbsp;|&nbsp; Role-targeted: <b>${DATA.filter(r=>(relevanceMap[r.q]||0)>=2).length}</b> high-relevance`:"")+"</span>";
+}
+
+function setCat(id){activeCat=id;renderPills();renderTable()}
+function setStageFilt(s,btn){
+  stageFilter=s;
+  document.querySelectorAll(".sf").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  renderTable();
+}
+function applyFilters(){renderTable()}
+
+function toggleCovRow(cb,q,rid){
+  covered[q]=cb.checked;saveCovered();
+  const row=document.getElementById(rid);
+  if(row){row.className=cb.checked?"covered-row":"";}
+  updateStats();
+}
+
+function focusNote(div,q){
+  const existing=notes[q]||"";
+  const qEsc=q.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+  div.innerHTML=`<textarea class="note-input" onblur="saveNote(this,'${qEsc}',this.parentNode)" onkeydown="if(event.key==='Escape')this.blur()">${existing}</textarea>`;
+  div.querySelector("textarea").focus();
+}
+function saveNote(ta,q,div){
+  const val=ta.value.trim();notes[q]=val;saveNotes();
+  div.innerHTML=val||'<span style="font-size:10px">+ add note</span>';
+}
+
+function renderPriorityView(){
+  const domain=document.getElementById("t-domain").value;
+  const role=document.getElementById("t-role").value;
+  const core=DATA.filter(r=>r.priority==="core").sort((a,b)=>a.coreRank-b.coreRank);
+  const roleQ=(domain||role)?DATA.filter(r=>r.priority!=="core"&&(relevanceMap[r.q]||0)>=2).sort((a,b)=>(relevanceMap[b.q]||0)-(relevanceMap[a.q]||0)).slice(0,6):[];
+  let html=`<div class="pv-section-title">Core 12 — prepare these first, deepest, for every interview</div><div class="pv-grid">`;
+  core.forEach(r=>{
+    const c=CATS[r.cat];const isCov=covered[r.q];
+    const qEsc=r.q.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+    html+=`<div class="pv-card core-card${isCov?' covered-row':''}">
+      <div class="pv-num"><span>Core #${r.coreRank} &nbsp;<span class="cat-badge" style="background:${c.color};color:${c.text};border:1px solid ${c.border}">${c.label}</span></span>
+      <label style="cursor:pointer;font-size:10px;color:#999"><input type="checkbox" class="covered-cb" ${isCov?'checked':''} onchange="toggleCovCard(this,'${qEsc}',this.closest('.pv-card'))" style="margin-right:3px">Covered</label></div>
+      <div class="pv-q">${r.q}</div>
+      <div class="pv-why">${r.whyCore||""}</div>
+      <div class="pv-meta">${stageHtml(r.stage)}</div></div>`;
+  });
+  html+=`</div>`;
+  if(roleQ.length){
+    html+=`<div class="pv-section-title" style="margin-top:1.5rem">Role-targeted additions — high relevance for your current targeting</div><div class="pv-grid">`;
+    roleQ.forEach(r=>{
+      const c=CATS[r.cat];const isCov=covered[r.q];
+      const qEsc=r.q.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+      html+=`<div class="pv-card role-card${isCov?' covered-row':''}">
+        <div class="pv-num"><span class="cat-badge" style="background:${c.color};color:${c.text};border:1px solid ${c.border}">${c.label}</span>
+        <label style="cursor:pointer;font-size:10px;color:#999"><input type="checkbox" class="covered-cb" ${isCov?'checked':''} onchange="toggleCovCard(this,'${qEsc}',this.closest('.pv-card'))" style="margin-right:3px">Covered</label></div>
+        <div class="pv-q">${r.q}</div>
+        <div class="pv-meta">${stageHtml(r.stage)}</div></div>`;
+    });
+    html+=`</div>`;
+  } else {
+    html+=`<div class="pv-empty">${(domain||role)?"Set both domain and role focus above to surface additional targeted questions.":"Use the targeting panel above to surface questions relevant to your specific interview."}</div>`;
+  }
+  document.getElementById("pv-content").innerHTML=html;
+}
+
+function toggleCovCard(cb,q,card){
+  covered[q]=cb.checked;saveCovered();
+  if(card){if(cb.checked)card.classList.add("covered-row");else card.classList.remove("covered-row");}
+  updateStats();
+}
+
+function switchView(v,btn){
+  currentView=v;
+  document.querySelectorAll(".vtab").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("table-view").style.display=v==="table"?"block":"none";
+  document.getElementById("priority-view").style.display=v==="priority"?"block":"none";
+  if(v==="priority")renderPriorityView();
+  else renderTable();
+}
+
+function exportCSV(){
+  const rows=buildRows();
+  const esc=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const headers=["Priority","Core Rank","Category","Stage","Question","Keywords","Answer","Pro Tip","Relevance Score","Covered","Notes"];
+  const lines=[headers.map(esc).join(",")];
+  rows.forEach(r=>{
+    lines.push([
+      r.priority==="core"?"Core #"+r.coreRank:"Supporting",
+      r.coreRank||"",
+      CATS[r.cat].label,
+      r.stage.map(s=>s==="1"?"Recruiter":s==="2"?"Hiring Mgr":s==="3"?"Team Panel":"You Ask").join(" / "),
+      r.q,
+      r.kws.map(k=>k.t).join("; "),
+      (r.ans||"").replace(/<[^>]+>/g,""),
+      r.tip||"",
+      relevanceMap[r.q]||0,
+      covered[r.q]?"Yes":"No",
+      notes[r.q]||""
+    ].map(esc).join(","));
+  });
+  const blob=new Blob(["\uFEFF"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="Interview_Prep_v3_Hristo_Kanchev.csv";
+  document.body.appendChild(a);a.click();
+  document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+renderPills();renderTable();
+</script>
+</body>
+</html>
